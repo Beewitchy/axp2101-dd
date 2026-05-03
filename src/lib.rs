@@ -60,21 +60,23 @@
 pub(crate) mod fmt;
 mod adc_helpers;
 
+#[cfg(feature = "std")]
 use thiserror::Error;
 
 device_driver::create_device!(device_name: AxpLowLevel, manifest: "device.yaml");
 pub const AXP2101_I2C_ADDRESS: u8 = 0x34;
 
-#[derive(Debug, Error)]
+#[derive(Debug)]
+#[cfg_attr(feature = "std", derive(Error))]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum AxpError<I2cErr> {
-    #[error("I2C error")]
+    #[cfg_attr(feature = "std", error("I2C error"))]
     I2c(I2cErr),
-    #[error("Invalid voltage: {0}mV for setting")]
+    #[cfg_attr(feature = "std", error("Invalid voltage: {0}mV for setting"))]
     InvalidVoltage(u16),
-    #[error("Invalid current: {0}mA for setting")]
+    #[cfg_attr(feature = "std", error("Invalid current: {0}mA for setting"))]
     InvalidCurrent(u16),
-    #[error("Feature or specific mode not supported/implemented: {0}")]
+    #[cfg_attr(feature = "std", error("Feature or specific mode not supported/implemented: {0}"))]
     NotSupported(&'static str),
 }
 

@@ -7,7 +7,6 @@ use crate::{BatteryCurrentDirection, ChargeVoltageLimit, FastChargeCurrentLimit}
 impl<I2CBus, E> RegisterInterface for AxpInterface<I2CBus>
 where
     I2CBus: I2c<Error = E>,
-    E: core::fmt::Debug,
 {
     type AddressType = u8;
     type Error = AxpError<E>;
@@ -43,7 +42,7 @@ where
 
 pub struct Axp2101<
     I2CImpl: RegisterInterface<AddressType = u8, Error = AxpError<I2CBusErr>>,
-    I2CBusErr: core::fmt::Debug,
+    I2CBusErr,
 > {
     pub ll: AxpLowLevel<I2CImpl>,
     _marker: core::marker::PhantomData<I2CBusErr>,
@@ -52,7 +51,6 @@ pub struct Axp2101<
 impl<I2CBus, E> Axp2101<AxpInterface<I2CBus>, E>
 where
     I2CBus: I2c<Error = E>,
-    E: core::fmt::Debug,
 {
     pub fn new(i2c: I2CBus) -> Self {
         Self {
@@ -70,7 +68,6 @@ pub trait CurrentAxpDriverInterface<E>:
 impl<T, E> CurrentAxpDriverInterface<E> for T
 where
     T: RegisterInterface<AddressType = u8, Error = AxpError<E>>,
-    E: core::fmt::Debug,
 {
 }
 
