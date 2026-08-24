@@ -59,11 +59,15 @@
 #[macro_use]
 pub(crate) mod fmt;
 mod adc_helpers;
+mod bisync;
 
 #[cfg(feature = "std")]
 use thiserror::Error;
 
-device_driver::create_device!(device_name: AxpLowLevel, manifest: "device.yaml");
+device_driver::compile!(
+    options: "--rust-defmt-feature=defmt",
+    manifest: "device.ddsl"
+);
 pub const AXP2101_I2C_ADDRESS: u8 = 0x34;
 
 #[derive(Debug)]
@@ -132,9 +136,17 @@ impl<I2CBus> AxpInterface<I2CBus> {
     }
 }
 
+impl<I2CBus, E> device_driver::RegisterInterfaceBase for AxpInterface<I2CBus>
+where
+    I2CBus: embedded_hal::i2c::ErrorType<Error = E>,
+{
+    type AddressType = u8;
+    type Error = AxpError<E>;
+}
+
 #[path = "."]
 mod asynchronous {
-    use bisync::asynchronous::*;
+    use super::bisync::asynchronous::*;
     use device_driver::AsyncRegisterInterface as RegisterInterface;
     use embedded_hal_async::i2c::I2c;
     mod driver;
@@ -144,7 +156,7 @@ pub use asynchronous::Axp2101 as Axp2101Async;
 
 #[path = "."]
 mod blocking {
-    use bisync::synchronous::*;
+    use super::bisync::synchronous::*;
     use device_driver::RegisterInterface;
     use embedded_hal::i2c::I2c;
     #[allow(clippy::duplicate_mod)]

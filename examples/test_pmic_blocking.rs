@@ -92,7 +92,7 @@ fn init_pmic(i2c: I2c<'_, Blocking>) -> Result<(), AxpError<I2cError>> {
 
     // Modify ADC channel enable (add one more channel) using low-level API
     // Note: modify() uses read-modify-write to preserve other fields
-    axp.ll.adc_channel_enable_0().modify(|w| {
+    axp.ll.adc_channel_enable0().modify(|w| {
         w.set_gpadc_ch_en(true);  // Enable GPADC without affecting other channels
     })?;
     info!("GPADC channel enabled via LL API modify");
