@@ -67,7 +67,10 @@ async fn init_pmic(i2c: I2c<'_, Async>) -> Result<(), AxpError<I2cError>> {
     info!("Battery voltage: {} mV", axp.get_battery_voltage_mv().await?);
     info!("VBUS voltage: {} mV", axp.get_vbus_voltage_mv().await?);
     info!("VSYS voltage: {} mV", axp.get_vsys_voltage_mv().await?);
-    info!("Die temperature: {} C", axp.get_die_temperature_c().await?);
+    match axp.get_die_temperature_c().await? {
+        Some(temperature) => info!("Die temperature: {} C", temperature),
+        None => info!("Die temperature: unavailable"),
+    }
 
     info!("=== Low-Level API Examples ===");
 
