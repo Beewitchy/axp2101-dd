@@ -36,11 +36,24 @@ pub(crate) fn ts_pin_to_mv(adc_value: u16) -> f32 {
     adc_value as f32 * 0.5
 }
 
+/// Minimum plausible AXP2101 operating temperature, in degrees Celsius.
+const DIE_TEMP_MIN_C: f32 = -40.0;
+/// Maximum plausible AXP2101 die temperature before thermal shutdown, in degrees Celsius.
+const DIE_TEMP_MAX_C: f32 = 150.0;
+
 /// Convert internal temperature ADC value to degrees Celsius.
-/// AXP2101 die temperature formula (from M5Unified): T = 22 + ((7274 - adc) / 20)
+/// AXP2101 die temperature formula (from the X-Powers FAQ): T = 22 + ((7274 - adc) / 20)
 /// This can be expanded to: T = 385.7 - (adc * 0.05)
-/// Negative slope: temperature decreases as ADC value increases
+/// Negative slope: temperature decreases as ADC value increases.
+///
+/// Returns `None` when the reading is outside the plausible operating range,
+/// including a raw reading of zero (which would otherwise decode to 385.7 °C).
 #[inline]
-pub(crate) fn die_temp_to_celsius(adc_value: u16) -> f32 {
-    22.0 + ((7274.0 - adc_value as f32) / 20.0)
+pub(crate) fn die_temp_to_celsius(adc_value: u16) -> Option<f32> {
+    let temperature = 22.0 + ((7274.0 - adc_value as f32) / 20.0);
+    if (DIE_TEMP_MIN_C..=DIE_TEMP_MAX_C).contains(&temperature) {
+        Some(temperature)
+    } else {
+        None
+    }
 }

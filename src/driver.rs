@@ -120,14 +120,24 @@ where
         Ok(ts_pin_to_mv(adc_value))
     }
 
+    /// Read the raw 14-bit die-temperature ADC value.
     #[bisync]
-    pub async fn get_die_temperature_c(&mut self) -> Result<f32, AxpError<I2CBusErr>> {
+    pub async fn get_die_temperature_raw(&mut self) -> Result<u16, AxpError<I2CBusErr>> {
         let op_high = self.ll.internal_temperature_adc_high();
         let high_byte = read_internal(op_high).await?;
         let op_low = self.ll.internal_temperature_adc_low();
         let low_byte = read_internal(op_low).await?;
 
-        let adc_value = adc_14bit_combine(high_byte.value(), low_byte.value());
+        Ok(adc_14bit_combine(high_byte.value(), low_byte.value()))
+    }
+
+    /// Read the AXP2101 die temperature in degrees Celsius.
+    ///
+    /// Returns `Ok(None)` when the ADC reading is invalid or unavailable, such
+    /// as a raw value of zero before a sample has been produced.
+    #[bisync]
+    pub async fn get_die_temperature_c(&mut self) -> Result<Option<f32>, AxpError<I2CBusErr>> {
+        let adc_value = self.get_die_temperature_raw().await?;
         Ok(die_temp_to_celsius(adc_value))
     }
 
